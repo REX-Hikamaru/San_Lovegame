@@ -1,6 +1,10 @@
 const area=document.getElementById('area'),$=id=>document.getElementById(id);
-let loop,act=()=>{};
+let loop=null,act=()=>{};
 let seAudio;
+
+function stopMiniGame(){
+ if(loop!==null){clearInterval(loop);loop=null;}
+}
 
 function playSE(){
  if(!seAudio)seAudio=new Audio('music/se.mp3');
@@ -18,6 +22,7 @@ const rnd=n=>Math.random()*n|0;
 
 // 各ゲーム共通のキャンバス・操作ボタンを作成。
 function canvas(labels){
+ stopMiniGame();
  area.innerHTML='<p id="info"></p><canvas id="cv" width="300" height="400"></canvas><div class="row" id="pad"></div><button id="again">最初から</button>';
  for(const [t,k] of labels){const b=document.createElement('button');b.textContent=t;b.onclick=()=>act(k);$('pad').append(b);}
  return $('cv').getContext('2d');
@@ -46,7 +51,7 @@ function falling(shoot){
   g.fillStyle=shoot?'#ff5d8f':'#ffb703';foes.forEach(f=>g.fillRect(f.x,f.y,30,30));
   g.fillStyle='#fff';shots.forEach(s=>g.fillRect(s.x,s.y,6,12));
   const hit=foes.some(f=>f.x<x+34&&f.x+30>x+6&&f.y+30>355&&f.y<390);
-  $('info').textContent=`スコア ${score}${hit?'　ゲームオーバー':''}`;if(hit)clearInterval(loop);
+  $('info').textContent=`スコア ${score}${hit?'　ゲームオーバー':''}`;if(hit)stopMiniGame();
  },30);
 }
 
@@ -82,24 +87,112 @@ function tetris(){
   if(k==='u'){const s=p.s[0].map((_,i)=>p.s.map(r=>r[i]).reverse());if(!bad(s,p.x,p.y))p.s=s;}
   if(k==='d')down();if(k==='f')while(down());draw();};
  $('again').onclick=tetris;spawn();draw();
- loop=setInterval(()=>{if(!over&&++t%Math.max(2,12-(score/500|0))===0){down();draw();}},50);
+ loop=setInterval(()=>{if(over){stopMiniGame();return;}if(++t%Math.max(2,12-(score/500|0))===0){down();draw();}},50);
 }
 
-// 5. ゲーム内コインを使うライブバトル。
-function live(){
- area.innerHTML='<p>コインもギフトもゲーム内だけのもので、お金はかかりません。</p><h3 id="time">5:00</h3><p id="vs"></p><meter id="bar" min="0" max="100" value="50"></meter><p id="coin"></p><div id="gifts" class="row"></div><button id="more">コインを増やす（+10000）</button><button id="go">バトル開始</button><div class="box" id="feed">開始を待っています</div>';
- let coins=1000,me=0,you=0,left=300,on=false;
- const draw=()=>{$('time').textContent=`${left/60|0}:${String(left%60).padStart(2,'0')}`;$('vs').textContent=`あなたの推し ${me} pt ／ 相手 ${you} pt`;$('bar').value=me+you?me/(me+you)*100:50;$('coin').textContent=`所持コイン ${coins}`;};
- for(const [n,v] of [['バラ',1],['ハート',99],['花火',500],['城',3000]]){const b=document.createElement('button');b.textContent=`${n} ${v}`;
-  b.onclick=()=>{if(!on||coins<v)return;coins-=v;me+=left<=30?v*2:v;$('feed').textContent=`${n}を贈りました${left<=30?'（2倍）':''}`;draw();};$('gifts').append(b);}
- $('more').onclick=()=>{coins+=10000;draw();};
- $('go').onclick=()=>{clearInterval(loop);me=you=0;left=300;on=true;draw();
-  loop=setInterval(()=>{left--;
-   if(Math.random()<.35)you+=[1,5,99,99,500][rnd(5)];
-   if(Math.random()<.2){const v=[1,5,99][rnd(3)];me+=v;$('feed').textContent=`視聴者が応援 +${v}`;}
-   if(left<=0){on=false;clearInterval(loop);$('feed').textContent=me>you?'勝利！':me<you?'敗北…':'引き分け';}
-   draw();},1000);};
- draw();
+// 5. フルーツを落として同じ種類を合体させるスイカゲーム。
+function suika(){
+ stopMiniGame();
+ area.innerHTML='<p id="info">タップした場所にフルーツを落とそう。同じフルーツを合わせてスイカを作ろう！</p><canvas id="cv" width="320" height="480" aria-label="スイカゲーム。タップした場所にフルーツを落とします。"></canvas><div class="row" id="suika-controls"><button id="left">左へ</button><button id="drop">落とす</button><button id="right">右へ</button></div><button id="again">最初から</button>';
+ const gameCanvas=$('cv'),g=gameCanvas.getContext('2d');
+ const width=gameCanvas.width,height=gameCanvas.height;
+ const fruits=[
+  {name:'さくらんぼ',emoji:'🍒',r:13,color:'#ef476f'},
+  {name:'いちご',emoji:'🍓',r:18,color:'#ff5d73'},
+  {name:'ぶどう',emoji:'🍇',r:24,color:'#9b5de5'},
+  {name:'デコポン',emoji:'🍊',r:31,color:'#ff9f1c'},
+  {name:'かき',emoji:'柿',r:38,color:'#ff6b35'},
+  {name:'りんご',emoji:'🍎',r:46,color:'#e63946'},
+  {name:'なし',emoji:'🍐',r:55,color:'#b7c957'},
+  {name:'もも',emoji:'🍑',r:65,color:'#ff8fab'},
+  {name:'パイナップル',emoji:'🍍',r:76,color:'#f9c74f'},
+  {name:'メロン',emoji:'🍈',r:89,color:'#80b918'},
+  {name:'スイカ',emoji:'🍉',r:103,color:'#43aa55'}
+ ];
+ let balls=[],score=0,fruitLevel=0,nextLevel=0,dropX=width/2,dropCooldown=0,gameOver=false;
+ const randomStartLevel=()=>rnd(4);
+ const clampX=(x,level)=>Math.max(fruits[level].r,Math.min(width-fruits[level].r,x));
+ const reset=()=>{
+  stopMiniGame();balls=[];score=0;fruitLevel=randomStartLevel();nextLevel=randomStartLevel();
+  dropX=width/2;dropCooldown=0;gameOver=false;draw();
+  loop=setInterval(tick,1000/30);
+ };
+ const drop=()=>{
+  if(gameOver||dropCooldown>0)return;
+  const fruit=fruits[fruitLevel];
+  balls.push({x:clampX(dropX,fruitLevel),y:58,vy:0,level:fruitLevel,highSince:0});
+  fruitLevel=nextLevel;nextLevel=randomStartLevel();dropCooldown=.45;
+ };
+ const draw=()=>{
+  g.clearRect(0,0,width,height);
+  g.fillStyle='#11182c';g.fillRect(0,0,width,height);
+  g.strokeStyle='#f8f4e3';g.lineWidth=4;g.beginPath();g.moveTo(2,0);g.lineTo(2,height-2);g.lineTo(width-2,height-2);g.lineTo(width-2,0);g.stroke();
+  g.setLineDash([6,6]);g.strokeStyle='#ffffff70';g.lineWidth=1;g.beginPath();g.moveTo(5,105);g.lineTo(width-5,105);g.stroke();g.setLineDash([]);
+  const preview=fruits[fruitLevel];
+  if(!gameOver){g.globalAlpha=.6;g.fillStyle=preview.color;g.beginPath();g.arc(clampX(dropX,fruitLevel),58,preview.r,0,Math.PI*2);g.fill();g.globalAlpha=1;}
+  balls.forEach(ball=>{
+   const fruit=fruits[ball.level],gradient=g.createRadialGradient(ball.x-fruit.r*.35,ball.y-fruit.r*.4,2,ball.x,ball.y,fruit.r);
+   gradient.addColorStop(0,'#ffffffaa');gradient.addColorStop(.28,fruit.color);gradient.addColorStop(1,'#11111155');
+   g.fillStyle=gradient;g.beginPath();g.arc(ball.x,ball.y,fruit.r,0,Math.PI*2);g.fill();
+   g.font=`${fruit.r*.9}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;g.textAlign='center';g.textBaseline='middle';
+   g.fillText(fruit.emoji,ball.x,ball.y+1);
+  });
+  g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#fff';g.font='bold 16px sans-serif';g.fillText(`スコア ${score}`,12,24);
+  g.font='13px sans-serif';g.fillText(`次：${fruits[nextLevel].emoji} ${fruits[nextLevel].name}`,12,44);
+  $('info').textContent=gameOver?`ゲームオーバー　スコア ${score}（最初からで再挑戦）`:`スコア ${score}　次のフルーツ：${fruits[nextLevel].name}`;
+ };
+ const tick=()=>{
+  dropCooldown=Math.max(0,dropCooldown-1/30);
+  const gravity=.34;
+  balls.forEach(ball=>{
+   ball.vy=Math.min(ball.vy+gravity,9);ball.y+=ball.vy;
+   const r=fruits[ball.level].r;
+   if(ball.x<r){ball.x=r;}if(ball.x>width-r)ball.x=width-r;
+   if(ball.y>height-r){ball.y=height-r;ball.vy*=-.2;if(Math.abs(ball.vy)<.7)ball.vy=0;}
+  });
+  const removed=new Set(),merged=[];
+  for(let pass=0;pass<2;pass++){
+   for(let i=0;i<balls.length;i++){
+    const a=balls[i];if(removed.has(a))continue;
+    for(let j=i+1;j<balls.length;j++){
+     const b=balls[j];if(removed.has(b))continue;
+     const dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy),minDistance=fruits[a.level].r+fruits[b.level].r;
+     if(distance>=minDistance)continue;
+     if(a.level===b.level&&a.level<fruits.length-1){
+      removed.add(a);removed.add(b);
+      const level=a.level+1;score+=level*10;
+      merged.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,vy:-1.5,level,highSince:0});
+      break;
+     }
+     const nx=distance?dx/distance:1,ny=distance?dy/distance:0,overlap=(minDistance-distance)/2;
+     a.x-=nx*overlap;a.y-=ny*overlap;b.x+=nx*overlap;b.y+=ny*overlap;
+     if(ny<0){a.vy=Math.min(a.vy,0);b.vy=Math.max(0,b.vy);}
+    }
+   }
+  }
+  if(removed.size)balls=balls.filter(ball=>!removed.has(ball));
+  balls.push(...merged);
+  for(const ball of balls){
+   if(ball.y-fruits[ball.level].r<102&&Math.abs(ball.vy)<.5){
+    if(!ball.highSince)ball.highSince=Date.now();
+    else if(Date.now()-ball.highSince>1200)gameOver=true;
+   }else ball.highSince=0;
+  }
+  if(gameOver)stopMiniGame();
+  draw();
+ };
+ const updatePointer=event=>{
+  const rect=gameCanvas.getBoundingClientRect();
+  dropX=clampX((event.clientX-rect.left)*width/rect.width,fruitLevel);
+ };
+ gameCanvas.addEventListener('pointermove',updatePointer);
+ gameCanvas.addEventListener('pointerdown',event=>{event.preventDefault();updatePointer(event);drop();});
+ $('left').onclick=()=>{dropX=clampX(dropX-28,fruitLevel);draw();};
+ $('right').onclick=()=>{dropX=clampX(dropX+28,fruitLevel);draw();};
+ $('drop').onclick=drop;
+ $('again').onclick=reset;
+ act=k=>{if(k==='l')dropX=clampX(dropX-28,fruitLevel);if(k==='r')dropX=clampX(dropX+28,fruitLevel);if(k==='f'||k==='d')drop();draw();};
+ reset();
 }
 
 // 6. 神経衰弱。
@@ -114,6 +207,6 @@ function memory(){
 }
 
 // ミニゲーム選択メニューを作成し、選択時に前のゲームを停止。
-for(const [name,f] of [['シューティング',()=>falling(true)],['掲示板',board],['障害物よけ',()=>falling(false)],['カラフルテトリス',tetris],['ライブバトル',live],['神経衰弱',memory]]){
- const b=document.createElement('button');b.textContent=name;b.onclick=()=>{clearInterval(loop);act=()=>{};f();};$('menu').append(b);
+for(const [name,f] of [['シューティング',()=>falling(true)],['掲示板',board],['障害物よけ',()=>falling(false)],['カラフルテトリス',tetris],['スイカゲーム',suika],['神経衰弱',memory]]){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{stopMiniGame();act=()=>{};f();};$('menu').append(b);
 }
