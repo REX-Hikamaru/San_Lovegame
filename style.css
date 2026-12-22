@@ -14,6 +14,7 @@ body {
   font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
   line-height: 1.7;
   filter: brightness(var(--brightness, 1));
+  -webkit-text-size-adjust: 100%;
 }
 
 /* R18版を選んだ場合の配色。 */
@@ -34,6 +35,7 @@ main {
   max-width: 800px;
   margin: auto;
   padding: 12px;
+  box-sizing: border-box;
 }
 
 /* タイトル画面のレイアウトと見出し。 */
@@ -72,6 +74,7 @@ button {
   font: inherit;
   display: block;
   width: 100%;
+  min-height: 44px;
   margin: 8px 0;
   padding: 12px;
   border: 2px solid var(--accent);
@@ -119,4 +122,30 @@ meter {
 
 [hidden] {
   display: none !important;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 10px;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 9vw, 3rem);
+    letter-spacing: .06em;
+    overflow-wrap: anywhere;
+  }
+
+  #pic {
+    max-height: 45vh;
+    object-fit: contain;
+  }
+
+  .box {
+    padding: 12px;
+    border-left-width: 5px;
+  }
+
+  #age-confirm {
+    padding: 8px;
+  }
 }
