@@ -52,14 +52,18 @@ document.addEventListener('click',event=>{
 // 画面表示・モード選択。
 let adult=false;
 const show=k=>$('pic').src=art(k);
-function go(id){for(const s of ['title','mode','game','settings'])$(s).hidden=s!==id;}
+function go(id){for(const s of ['title','mode','age-confirm','game','settings'])$(s).hidden=s!==id;}
 function openSettings(returnTo){settingsReturnTo=returnTo;go('settings');}
 function closeSettings(){go(settingsReturnTo);}
 function quit(){stop();go('title');document.body.classList.remove('adult');}
 
 // ゲーム開始、好感度表示、選択肢の描画。
 function start(a){
- if(a&&!confirm('あなたは18歳以上ですか？'))return;
+ if(a){go('age-confirm');return;}
+ beginGame(false);
+}
+function startAdult(){beginGame(true);}
+function beginGame(a){
  adult=a;love=30;si=0;qi=0;document.body.classList.toggle('adult',a);go('game');bgm(0);ask();
 }
 function update(){$('meter').value=love;$('status').textContent=`${adult?'R18版':'健全版'}｜${scenes[si].name}｜好感度 ${love}`;}
