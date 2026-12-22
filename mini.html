@@ -13,17 +13,34 @@
       display: block;
       margin: auto;
       background: #0b1024;
-      max-width: 100%;
+      width: min(100%, 320px);
+      height: auto;
       touch-action: none;
     }
 
     .row {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .row button {
-      flex: 1;
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+    }
+
+    #menu button {
+      flex: 1 1 130px;
+    }
+
+    #suika-controls {
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    #suika-controls button {
+      min-height: 48px;
     }
 
     /* 掲示板の入力欄。 */
