@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <!-- 文字コード、画面サイズ、共通デザインの設定。 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ときめきメモリアル_サンversion</title>
+  <link rel="icon" type="image/png" href="image/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <!-- タイトル画面：ゲーム開始とミニゲームへの移動。 -->
+  <section id="title">
+    <h1>ときめきメモリアル_サンversion</h1>
+    <button onclick="go('mode')">はじめる</button>
+    <button onclick="location.href='mini.html'">ミニゲーム</button>
+    <button onclick="openSettings('title')">設定</button>
+  </section>
+
+  <!-- モード選択画面：健全版またはR18版を選択。 -->
+  <section id="mode" hidden>
+    <h2>モードを選ぶ</h2>
+    <p>登場人物は全員TikTok配信者です。</p>
+    <button onclick="start(false)">健全版</button>
+    <button onclick="start(true)">R18版（18歳以上）</button>
+    <button onclick="go('title')">タイトルへ戻る</button>
+  </section>
+
+  <!-- ゲーム画面：状態、画像、会話、選択肢、BGM操作を表示。 -->
+  <section id="game" hidden>
+    <div id="status"></div>
+    <meter id="meter" min="0" max="100" aria-label="好感度"></meter>
+    <img id="pic" alt="場面の画像">
+    <div class="box" id="text" aria-live="polite"></div>
+    <div id="choices"></div>
+    <button onclick="toggleSound()">BGMの入／切</button>
+    <button onclick="openSettings('game')">設定</button>
+    <button onclick="quit()">タイトルへ戻る</button>
+  </section>
+
+  <section id="settings" hidden>
+    <h2>設定</h2>
+    <label class="volume-control" for="bgm-volume">BGM音量 <output id="bgm-volume-value">100%</output>
+      <input id="bgm-volume" type="range" min="0" max="1" step="0.01" value="1" oninput="setBgmVolume(this.value)">
+    </label>
+    <label class="volume-control" for="se-volume">効果音音量 <output id="se-volume-value">50%</output>
+      <input id="se-volume" type="range" min="0" max="1" step="0.01" value="0.5" oninput="setSeVolume(this.value)">
+    </label>
+    <label class="volume-control" for="brightness">画面の明るさ <output id="brightness-value">100%</output>
+      <input id="brightness" type="range" min="50" max="150" step="5" value="100" oninput="setBrightness(this.value)">
+    </label>
+    <label class="theme-control" for="theme">背景テーマ
+      <select id="theme" onchange="setTheme(this.value)">
+        <option value="dark">ダーク</option>
+        <option value="light">ホワイト</option>
+      </select>
+    </label>
+    <button onclick="closeSettings()">戻る</button>
+  </section>
+</main>
+
+<!-- 画像、シナリオ、ゲーム処理の順で読み込む。 -->
+<script src="images.js"></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+/* 全画面共通の色設定。 */
+:root {
+  --bg: #14213d;
+  --paper: #fffaf3;
+  --ink: #2a2238;
+  --accent: #d6456b;
+}
+
+/* ページ全体の背景、文字色、フォント。 */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--paper);
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  line-height: 1.7;
+  filter: brightness(var(--brightness, 1));
+}
+
+/* R18版を選んだ場合の配色。 */
+body.adult {
+  --bg: #2a0f24;
+  --accent: #8e3b8f;
+}
+
+body.light {
+  --bg: #f2f2f2;
+  --paper: #fff;
+  --ink: #242424;
+  color: var(--ink);
+}
+
+/* ページ内容の幅と余白。 */
+main {
+  max-width: 800px;
+  margin: auto;
+  padding: 12px;
+}
+
+/* タイトル画面のレイアウトと見出し。 */
+#title {
+  min-height: 90vh;
+  display: grid;
+  align-content: center;
+  text-align: center;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 10vw, 4.5rem);
+  letter-spacing: .15em;
+  margin: 0 0 32px;
+  text-shadow: 0 0 24px #ff9f5a;
+}
+
+/* 場面画像の表示。 */
+img {
+  width: 100%;
+  border-radius: 4px;
+  display: block;
+}
+
+/* 会話文や掲示板などの枠。 */
+.box {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 14px 18px;
+  margin: 10px 0;
+  border-left: 8px solid var(--accent);
+}
+
+/* 共通ボタンとホバー／キーボードフォーカス時の表示。 */
+button {
+  font: inherit;
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  padding: 12px;
+  border: 2px solid var(--accent);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button:hover,
+button:focus-visible {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* BGM・効果音の音量調整。 */
+.volume-control {
+  display: block;
+  margin: 12px 0;
+}
+
+.volume-control input {
+  display: block;
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.theme-control {
+  display: block;
+  margin: 12px 0;
+}
+
+.theme-control select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px;
+  font: inherit;
+}
+
+/* 好感度メーターと hidden 属性の表示制御。 */
+meter {
+  width: 100%;
+  height: 18px;
+}
+
+[hidden] {
+  display: none !important;
+}
