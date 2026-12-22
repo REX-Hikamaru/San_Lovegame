@@ -27,16 +27,16 @@ const custom={
 
  normal1:'image/ending1.PNG',
  normal2:'image/ending2.PNG',
- normal3:'image/ending3.PNG',
- normal4:'image/ending4.png',
+normal3:'image/ending4.png',
+ normal4:'image/ending3.PNG',
  normal5:'image/ending5.PNG',
 
  adult1:'image/ending1_R18.PNG',
  adult1_2:'image/ending1_R18_2.PNG',
  adult1_3:'image/ending1_R18_3.jpg',
  adult2:'image/ending2_R18.PNG',
- adult3:'image/ending3_R18.PNG',
- adult4:'image/ending4_R18.PNG',
+ adult3:'image/ending4_R18.PNG',
+ adult4:'image/ending3_R18.PNG',
  adult5:'image/ending5_R18.PNG'
 };
 
