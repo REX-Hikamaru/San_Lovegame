@@ -27,6 +27,13 @@
     <button onclick="go('title')">タイトルへ戻る</button>
   </section>
 
+  <section id="age-confirm" hidden aria-labelledby="age-confirm-title">
+    <h2 id="age-confirm-title">年齢確認</h2>
+    <p>R18版は18歳以上の方のみプレイできます。あなたは18歳以上ですか？</p>
+    <button onclick="startAdult()">18歳以上です。続ける</button>
+    <button onclick="go('mode')">いいえ、モード選択へ戻る</button>
+  </section>
+
   <!-- ゲーム画面：状態、画像、会話、選択肢、BGM操作を表示。 -->
   <section id="game" hidden>
     <div id="status"></div>
