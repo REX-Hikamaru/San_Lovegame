@@ -4,7 +4,7 @@ const tunes=[[[262,330,392,330],600,'sine'],[[294,370,440,554],450,'triangle'],[
 
 // ゲームの状態と画面要素を取得する共通関数。
 let ctx,timer,audio,track=0,sound=true,love=30,si=0,qi=0;
-let endingNumber=0,endingImageIndex=0;
+let endingNumber=0,endingImageIndex=0,endingImageKey='';
 let bgmVolume=1,seVolume=.5,seAudio;
 let settingsReturnTo='title';
 const $=id=>document.getElementById(id);
@@ -73,19 +73,22 @@ function ask(){
 
 // 質問・シーンを進め、最後に好感度に応じたエンディングを表示。
 function next(){
+ if(si>=scenes.length)return;
  if(++qi<scenes[si].qs.length)return ask();
  qi=0;if(++si<scenes.length)return ask();
  const n=love>=80?1:love>=60?5:love>=40?4:love>=20?3:2,mode=adult?'adult':'normal';
- const [title,body]=endings[mode][n-1];
- bgm(3);endingNumber=n;endingImageIndex=0;
+ const ending=endings[mode][n-1];
+ if(!ending)throw new Error(`Missing ${mode} ending ${n}`);
+ const [title,body,imageKey]=ending;
+ if(!imageKey)throw new Error(`Missing image key for ${mode} ending ${n}`);
+ bgm(3);endingNumber=n;endingImageIndex=0;endingImageKey=imageKey;
  $('text').textContent=`「${title}」 ${body}`;
  showEndingImage();
 }
 
 function showEndingImage(){
- const key=(adult?'adult':'normal')+endingNumber;
- const hasGallery=adult&&endingNumber===1;
- show(endingImageIndex===0?key:`${key}_${endingImageIndex+1}`);
+ const hasGallery=endingImageKey==='adult1';
+ show(endingImageIndex===0?endingImageKey:`${endingImageKey}_${endingImageIndex+1}`);
  $('status').textContent=`${adult?'R18版':'健全版'}　エンディング${endingNumber}／5${hasGallery?`　画像 ${endingImageIndex+1}／3`:''}　好感度 ${love}`;
  const actions=[];
  if(hasGallery&&endingImageIndex<2)actions.push(['次の画像',()=>{endingImageIndex++;showEndingImage();}]);
