@@ -1,7 +1,7 @@
 // 自分の画像はここに指定（パスは index.html からの相対パス）。
-// s1〜s4 は会話中の凛の画像：1=図書館、2=カフェ、3=海辺、4=夏祭り。
+// s1〜s4 は会話中のサンの画像：1=図書館、2=カフェ、3=海辺、4=夏祭り。
 // 表情キーは joy=喜び、smile=笑顔、sad=悲しみ、angry=怒り。
-// 例: s1_joy は図書館で喜んでいる凛。会話で表示するキーだけ指定すればOK。
+// 例: s1_joy は図書館で喜んでいるサン。会話で表示するキーだけ指定すればOK。
 // normal1〜normal5 は健全版のエンディング画像、adult1〜adult5 はR18版のエンディング画像。
 // エンディング番号: 1=結婚、2=別れ、3=乗り換え、4=男性との浮気、5=女性への恋。
 const custom={
@@ -27,17 +27,17 @@ const custom={
 
  normal1:'image/ending1.PNG',
  normal2:'image/ending2.PNG',
-normal3:'image/ending4.png',
- normal4:'image/ending3.PNG',
- normal5:'image/ending5.PNG',
+  normal3:'image/ending5.PNG',
+normal4:'image/ending3.PNG',
+normal5:'image/ending4.png',
 
  adult1:'image/ending1_R18.PNG',
  adult1_2:'image/ending1_R18_2.PNG',
  adult1_3:'image/ending1_R18_3.jpg',
  adult2:'image/ending2_R18.PNG',
- adult3:'image/ending4_R18.PNG',
+ adult3:'image/ending5_R18.PNG',
  adult4:'image/ending3_R18.PNG',
- adult5:'image/ending5_R18.PNG'
+ adult5:'image/ending4_R18.PNG'
 };
 
 // キーに登録した画像を使い、未登録キーは下の自動生成画像にする。
